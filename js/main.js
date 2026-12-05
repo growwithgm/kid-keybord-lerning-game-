@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  const EXPECTED_GAMES = 7;
+  const EXPECTED_GAMES = 10;
 
   function banner(text) {
     let el = document.getElementById("trouble");

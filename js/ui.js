@@ -111,9 +111,10 @@
     /* a card always wears its number, even when it is the only one
        unlocked — "press 1" is plainer to a child than "press Enter" */
     picks.forEach((p, i) => {
-      if (i > 8) return;
+      if (i > 9) return;
       if (p.el.classList.contains("card") || p.el.classList.contains("home-card")) {
-        p.el.appendChild(KB.el("span", "card-key", String(i + 1)));
+        /* 1..9 then 0, so a tenth card still has a key of its own */
+        p.el.appendChild(KB.el("span", "card-key", i === 9 ? "0" : String(i + 1)));
       }
     });
     highlight(0);
@@ -122,14 +123,15 @@
   ui.pickHint = function (n, kind) {
     if (kind === "button") return "Press <b>Enter</b> to start — or click.";
     if (n <= 1) return "Press <b>1</b> to start — or click.";
-    const list = n === 2 ? "<b>1</b> or <b>2</b>"
-                         : "<b>1</b> to <b>" + Math.min(n, 9) + "</b>";
+    const list = n === 2  ? "<b>1</b> or <b>2</b>"
+               : n >= 10  ? "<b>1</b> to <b>9</b>, or <b>0</b>"
+                          : "<b>1</b> to <b>" + n + "</b>";
     return "Press " + list + " to choose — or click.";
   };
 
   function menuKey(k) {
-    if (/^[1-9]$/.test(k)) {
-      const i = parseInt(k, 10) - 1;
+    if (/^[0-9]$/.test(k)) {
+      const i = (k === "0") ? 9 : parseInt(k, 10) - 1;
       if (i < picks.length) { highlight(i); KB.sfx.pop(); picks[i].pick(); }
       else KB.sfx.tick();
       return true;
@@ -230,6 +232,12 @@
       return;
     }
     if (current && current.onKey) current.onKey(k, { shift: e.shiftKey });
+  });
+
+  document.addEventListener("keyup", function (e) {
+    if (!current || !current.onKeyUp) return;
+    const k = normalize(e);
+    if (k) current.onKeyUp(k);
   });
 
   window.addEventListener("blur", function () {

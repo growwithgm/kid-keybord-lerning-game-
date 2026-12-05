@@ -1,6 +1,6 @@
 # Keyboard Fun 🌈
 
-A gentle browser game for a five-year-old. Seven little games, picked from a
+A gentle browser game for a five-year-old. Ten little games, picked from a
 home screen of big picture buttons — no reading needed to choose one.
 
 **One page, no build step, no libraries, no sign-up.** Plain HTML, CSS and
@@ -34,7 +34,7 @@ picture and the voice always give the word before she has to type it.
 
 ---
 
-## The seven games
+## The ten games
 
 ### 🎈 Balloons
 Balloons drift up with something on each; press the matching key and it pops.
@@ -46,14 +46,42 @@ Gentle by design: three balloons at a time at most, a slow drift, a wrong key
 costs nothing, and a balloon that escapes just floats away. No lives, no game
 over.
 
+### 🍔 Burger
+A customer orders a burger, shown as a row of pictures. She presses the letter
+each one starts with — **B** for Bun, **C** for Cheese, **T** for Tomato — and
+that layer lands on the stack. Three orders of two, three, then four things.
+
+First-sounds practice in a chef's hat, and the one of the three new games with
+a right answer.
+
+### 🏠 House
+Press a letter and that thing appears where it belongs: **D** puts a door on
+the house, **S** puts the sun in the sky, **T** plants a tree on the grass.
+Nothing to get wrong, **⌫** takes the last thing back, **Enter** starts a fresh
+garden.
+
+### 🎨 Paint
+Hold an arrow key and the brush draws as it walks; letter keys change the
+colour — **R** Red, **O** Orange, **Y** Yellow, **G** Green, **B** Blue,
+**P** Purple. **1–4** change the brush size, **Space** drops a sticker,
+**Enter** gives a clean page. A finger on the trackpad works too, but is never
+needed.
+
+The arrows get their longest, most patient workout here.
+
 ### 🐱 Rhymes
 Word families. `-AT` gives CAT, BAT, HAT, RAT; then `-AN`, `-OP`, `-UN`. The
 ending is shown above the word the whole time, so the pattern does the
 teaching.
 
-### 🚢 Two Letters
-**SH** says "sh". Then CH, TH and NG. Four words a sound — SHIP, SHOP, FISH,
-DISH — with the pair named above and spoken before each word.
+### 🚢 Letter Teams
+**SH** says "sh". Then CH, TH and NG, with the pair named above and spoken
+before each word.
+
+Four more levels follow for the **blends** — ST, TR, CL, SN — where both
+letters are still heard: STOP, TREE, CLOCK, SNAKE. That is the documented rung
+after the digraphs, so the game now covers both halves of "two letters
+together".
 
 ### 🪄 Tricky Words
 MY, GO, WE, then THE, SHE, YOU, then a tricky word in front of one she already
@@ -87,7 +115,7 @@ home screen and on every game's menu, each card wears the number to press.
 
 | Key | On a menu | In a game |
 |-----|-----------|-----------|
-| **1 … 7** | Pick that card | — |
+| **1 … 9, then 0** | Pick that card | — |
 | **Arrows** | Move the highlight | Pop balloons, etc. |
 | **Enter** | Pick the highlighted one | Reads your writing out loud |
 | **⌫ Backspace** | Go back | Rubs out one letter |
@@ -162,8 +190,11 @@ js/core.js          storage, sound, speech, sparkles, every word list,
 js/ui.js            the shell: home screen, house button, key handling
 js/drill.js         the shared engine behind the three copying games
 js/mode-balloon.js  🎈 Balloons
+js/mode-burger.js   🍔 Burger
+js/mode-house.js    🏠 House
+js/mode-paint.js    🎨 Paint
 js/mode-rhyme.js    🐱 Rhymes
-js/mode-sounds.js   🚢 Two Letters
+js/mode-sounds.js   🚢 Letter Teams
 js/mode-tricky.js   🪄 Tricky Words
 js/mode-write.js    ⌨️ Write
 js/mode-fix.js      ✏️ Fix It
@@ -180,7 +211,6 @@ straight off the disk.
 
 ## What could come next, when she is ready
 
-- Blends: STOP, FLAG, MILK — two consonants side by side, the rung after these
 - Vowel teams: ai, ee, oa
 - Capitals with Shift, and her own name
 - A short sentence, and the full stop

@@ -11,10 +11,10 @@
   KB.makeDrill({
     id: "sounds",
     icon: "🚢",
-    label: "Two Letters",
+    label: "Letter Teams",
     color: "#118ab2",
-    title: "Two Letters, One Sound 🚢",
-    lead: "Some sounds need <b>two</b> letters together.",
+    title: "Letter Teams 🚢",
+    lead: "Two letters that work together.",
 
     levels: KB.DIGRAPHS.map(d => ({
       id: "dig" + d.pair,
@@ -27,9 +27,27 @@
       pair: d.pair,
       says: d.says,
       items: () => d.words
-    })),
+    })).concat(KB.BLENDS.map(d => ({
+      /* blends: both letters are still heard, which is the rung
+         after the digraphs above */
+      id: "bl" + d.pair,
+      icon: d.words[0][1],
+      name: d.pair,
+      blurb: "hear them both",
+      banner: "<b>" + d.pair + "</b> — you can hear <b>" +
+              d.pair[0] + "</b> and <b>" + d.pair[1] + "</b>",
+      need: 3,
+      dot: "🔊",
+      pair: d.pair,
+      blend: true,
+      items: () => d.words
+    }))),
 
     say(word, level) {
+      if (level.blend) {
+        return word.toLowerCase() + ". Listen: " +
+               level.pair[0] + ", " + level.pair[1] + ", " + word.toLowerCase() + ".";
+      }
       return word.toLowerCase() + ". " +
              level.pair.split("").join(" ") + " says " + level.says + ".";
     },

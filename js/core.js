@@ -12,7 +12,7 @@ window.KB = window.KB || {};
   /* Shown in the corner of the home screen. If something looks
      wrong on another machine, the first question is "what does
      the corner say?" — a stale cached copy shows an older one. */
-  KB.VERSION = "v5";
+  KB.VERSION = "v6";
 
   /* ---------------- saved progress ---------------- */
 
@@ -97,6 +97,55 @@ window.KB = window.KB || {};
   KB.TRICKY_PHRASES = [["MY CAT","🐱"],["MY DOG","🐶"],["THE SUN","☀️"],["THE BUS","🚌"],
                        ["MY HAT","🎩"],["THE EGG","🥚"],["MY BAG","👜"],["THE CAR","🚗"]];
 
+  /* blends: two letters you can hear BOTH of — the rung after
+     the digraphs above */
+  KB.BLENDS = [
+    { pair: "ST", words: [["STOP","🛑"],["STAR","⭐"],["STICK","🪵"]] },
+    { pair: "TR", words: [["TREE","🌳"],["TRAIN","🚂"],["TRUCK","🚚"]] },
+    { pair: "CL", words: [["CLOCK","🕐"],["CLOUD","☁️"],["CLOWN","🤡"]] },
+    { pair: "SN", words: [["SNAKE","🐍"],["SNAIL","🐌"],["SNOW","❄️"]] }
+  ];
+
+  /* ---------------- things to build ---------------- */
+
+  /* a burger order: every layer sits on its own first letter */
+  KB.BURGER = {
+    B: ["🍞", "Bun"],
+    C: ["🧀", "Cheese"],
+    T: ["🍅", "Tomato"],
+    L: ["🥬", "Lettuce"],
+    E: ["🥚", "Egg"],
+    O: ["🧅", "Onion"],
+    M: ["🍄", "Mushroom"]
+  };
+
+  /* a scene to build: each thing has its own letter and knows
+     roughly where it belongs */
+  KB.HOUSE = {
+    D: ["🚪", "Door",    "house"],
+    W: ["🪟", "Window",  "house"],
+    T: ["🌳", "Tree",    "ground"],
+    F: ["🌸", "Flower",  "ground"],
+    P: ["🐶", "Puppy",   "ground"],
+    S: ["☀️", "Sun",     "sky"],
+    C: ["☁️", "Cloud",   "sky"],
+    B: ["🐦", "Bird",    "sky"],
+    K: ["🪁", "Kite",    "sky"],
+    R: ["🌈", "Rainbow", "sky"]
+  };
+
+  /* paint: a colour on each of its own first letters */
+  KB.PAINTS = {
+    R: ["#e63946", "Red"],
+    O: ["#f77f00", "Orange"],
+    Y: ["#ffc300", "Yellow"],
+    G: ["#2a9d8f", "Green"],
+    B: ["#1d7fd8", "Blue"],
+    P: ["#8b5cf6", "Purple"]
+  };
+
+  KB.STAMPS = ["⭐", "🌸", "❤️", "🦋", "🌈", "🐝", "🍀", "🐞", "🌞", "🐠"];
+
   /* one lookup for "is this a word, and what does it look like?" */
   KB.PICTURES = {};
   [KB.WORDS_3, KB.WORDS_4].forEach(list => {
@@ -104,6 +153,7 @@ window.KB = window.KB || {};
   });
   KB.FAMILIES.forEach(f => f.words.forEach(([w, e]) => { KB.PICTURES[w] = e; }));
   KB.DIGRAPHS.forEach(d => d.words.forEach(([w, e]) => { KB.PICTURES[w] = e; }));
+  KB.BLENDS.forEach(d => d.words.forEach(([w, e]) => { KB.PICTURES[w] = e; }));
 
   /* Pictures a child will name the way we mean it. Several of the
      word-family pictures are fine as a reminder once she has been
@@ -114,7 +164,8 @@ window.KB = window.KB || {};
   const CLEAR = ("CAT DOG SUN BUS CUP HAT BEE OWL EGG CAR BAT FOX COW BED KEY BAG MAP " +
                  "FISH STAR MOON CAKE TREE BIRD FROG DUCK LION BEAR BOAT DOOR BALL SHOE " +
                  "CAN FAN MAN VAN PAN RAT " +
-                 "SHIP SHOP DISH CHICK CHAIR BATH TEETH RING KING WING").split(" ");
+                 "SHIP SHOP DISH CHICK CHAIR BATH TEETH RING KING WING " +
+                 "STAR TREE TRAIN TRUCK CLOCK CLOUD CLOWN SNAKE SNAIL").split(" ");
 
   KB.CLEAR_PICTURE_WORDS = CLEAR
     .filter(w => KB.PICTURES[w])
