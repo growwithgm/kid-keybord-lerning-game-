@@ -47,12 +47,13 @@ costs nothing, and a balloon that escapes just floats away. No lives, no game
 over.
 
 ### 🍔 Burger
-A customer orders a burger, shown as a row of pictures. She presses the letter
-each one starts with — **B** for Bun, **C** for Cheese, **T** for Tomato — and
-that layer lands on the stack. Three orders of two, three, then four things.
+She makes it. Press a letter and that layer drops on the pile — **B** Bun,
+**C** Cheese, **T** Tomato, **L** Lettuce, **E** Egg, **O** Onion,
+**M** Mushroom, **P** Pepper, **A** Avocado, **S** Sweetcorn. Any order, any
+number of layers, nothing to get wrong. **⌫** takes the top one off.
 
-First-sounds practice in a chef's hat, and the one of the three new games with
-a right answer.
+Press **Enter** and somebody hungry turns up and eats it, counting the layers
+out loud on the way. The burgers she has made are tallied up.
 
 ### 🏠 House
 Press a letter and that thing appears where it belongs: **D** puts a door on

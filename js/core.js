@@ -12,7 +12,7 @@ window.KB = window.KB || {};
   /* Shown in the corner of the home screen. If something looks
      wrong on another machine, the first question is "what does
      the corner say?" — a stale cached copy shows an older one. */
-  KB.VERSION = "v6";
+  KB.VERSION = "v7";
 
   /* ---------------- saved progress ---------------- */
 
@@ -108,7 +108,8 @@ window.KB = window.KB || {};
 
   /* ---------------- things to build ---------------- */
 
-  /* a burger order: every layer sits on its own first letter */
+  /* burger layers: every one sits on its own first letter, so
+     building a burger is first-sounds practice */
   KB.BURGER = {
     B: ["🍞", "Bun"],
     C: ["🧀", "Cheese"],
@@ -116,7 +117,10 @@ window.KB = window.KB || {};
     L: ["🥬", "Lettuce"],
     E: ["🥚", "Egg"],
     O: ["🧅", "Onion"],
-    M: ["🍄", "Mushroom"]
+    M: ["🍄", "Mushroom"],
+    P: ["🫑", "Pepper"],
+    A: ["🥑", "Avocado"],
+    S: ["🌽", "Sweetcorn"]
   };
 
   /* a scene to build: each thing has its own letter and knows

@@ -1,162 +1,90 @@
 /* ============================================================
    mode-burger.js — "Burger"
 
-   A customer orders a burger. The order is a row of pictures;
-   she presses the letter each one starts with and that layer
-   lands on the burger. B for Bun, C for Cheese, T for Tomato.
+   She makes the burger. There is no order to follow and nothing
+   to get wrong: press a letter and that layer drops on the pile.
+   B for Bun, C for Cheese, A for Avocado.
 
-   So it is first-sounds practice wearing a chef's hat — and it
-   has a right answer, unlike House and Paint, which are free.
+   Press Enter and somebody hungry turns up and eats it, which
+   is the whole reward. Counting the layers out loud on the way
+   is a small bonus.
    ============================================================ */
 (function (KB) {
   "use strict";
 
-  const KEYS = Object.keys(KB.BURGER);
-  const FACES = ["🧒", "👧", "👦", "🧑", "👩", "👨", "🐻", "🦊", "🐵", "🐼"];
+  const MAX_LAYERS = 12;
+  const EATERS = ["🧒", "👧", "👦", "🧑", "👩", "👨", "🐻", "🦊", "🐵", "🐼", "🦁", "🐸"];
 
-  const LEVELS = [
-    { id: "g1", icon: "🍔", name: "2 things", blurb: "a little burger", size: 2, orders: 3 },
-    { id: "g2", icon: "🍔", name: "3 things", blurb: "a bigger one",    size: 3, orders: 3 },
-    { id: "g3", icon: "🍔", name: "4 things", blurb: "the big one!",    size: 4, orders: 3 }
-  ];
+  let stack = [], dom = null, busy = false;
 
-  let level = null, orders = null, oi = 0, order = null, made = 0;
-  let wrongs = 0, clean = 0, lock = false, dom = null;
+  function served() { return (KB.state.burger && KB.state.burger.served) || 0; }
 
-  /* ---------------- menu ---------------- */
-
-  function starsFor(id) {
-    const n = (KB.state.burger && KB.state.burger[id]) || 0;
-    return "⭐".repeat(Math.min(n, 3)) + "☆".repeat(Math.max(3 - n, 0));
+  function tally() {
+    const n = served();
+    return n ? "⭐ " + n + (n === 1 ? " burger made" : " burgers made") : "";
   }
 
-  function open(i) {
-    if (i === 0) return true;
-    return ((KB.state.burger && KB.state.burger[LEVELS[i - 1].id]) || 0) > 0;
-  }
-
-  function showMenu(stage) {
-    level = null; orders = null; lock = false;
-    KB.ui.hideHands();
-    KB.ui.backButton(null);
-    stage.innerHTML = "";
-    stage.appendChild(KB.el("h2", "title", "Burger 🍔"));
-    stage.appendChild(KB.el("p", "lead",
-      "Someone is hungry! Press the letter each thing starts with."));
-
-    const row = KB.el("div", "card-row");
-    const entries = [];
-    LEVELS.forEach((lv, i) => {
-      const unlocked = open(i);
-      const c = KB.el("button", "card" + (unlocked ? "" : " locked"));
-      c.innerHTML = '<span class="card-icon">' + (unlocked ? lv.icon : "🔒") + "</span>" +
-                    '<span class="card-name">' + lv.name + "</span>" +
-                    '<span class="card-blurb">' + (unlocked ? lv.blurb : "") + "</span>" +
-                    '<span class="card-stars">' + starsFor(lv.id) + "</span>";
-      if (unlocked) {
-        c.addEventListener("click", () => startLevel(stage, lv));
-        entries.push({ el: c, pick: () => startLevel(stage, lv) });
-      }
-      row.appendChild(c);
-    });
-    stage.appendChild(row);
-    stage.appendChild(KB.el("p", "pick-hint", KB.ui.pickHint(entries.length)));
-    KB.ui.pickable(entries, { onBack: () => KB.ui.home() });
-  }
-
-  /* ---------------- play ---------------- */
-
-  function makeOrder(size) {
-    /* a bun on the bottom is always nice, then anything else */
-    const rest = KB.shuffle(KEYS.filter(k => k !== "B")).slice(0, size - 1);
-    return ["B"].concat(rest);
-  }
-
-  function startLevel(stage, lv) {
-    level = lv;
-    orders = [];
-    for (let i = 0; i < lv.orders; i++) orders.push(makeOrder(lv.size));
-    oi = 0; clean = 0; lock = false;
-
-    stage.innerHTML = "";
-    dom = {
-      who:   KB.el("div", "burger-who"),
-      want:  KB.el("div", "burger-order"),
-      stack: KB.el("div", "burger-stack"),
-      note:  KB.el("div", "note"),
-      dots:  KB.el("div", "dots")
-    };
-    stage.append(dom.who, dom.want, dom.stack, dom.note, dom.dots);
-    KB.ui.backButton("← Back", () => showMenu(stage));
-    showOrder(true);
-  }
-
-  function showOrder(fresh) {
-    order = orders[oi];
-    made = 0; wrongs = 0; lock = false;
-    dom.who.textContent = KB.pick(FACES);
-    renderOrder();
-    renderStack();
-    dom.note.textContent = "";
-    dom.dots.textContent = "🍔 " + (oi + 1) + " / " + orders.length;
-    KB.ui.hideHands();
-    if (fresh) {
-      const names = order.map(k => KB.BURGER[k][1].toLowerCase());
-      KB.speak("I would like " + names.join(", then ") + ", please!");
-    }
-  }
-
-  function renderOrder() {
-    dom.want.innerHTML = "";
-    order.forEach((k, i) => {
-      const cls = i < made ? "got" : (i === made ? "now" : "soon");
-      const item = KB.el("span", "order-item " + cls);
-      item.appendChild(KB.el("span", "order-pic", KB.BURGER[k][0]));
-      item.appendChild(KB.el("span", "order-letter", k));
-      dom.want.appendChild(item);
-    });
-  }
-
-  /* built bottom-up, so the first thing ordered sits at the bottom */
   function renderStack() {
     dom.stack.innerHTML = "";
-    for (let i = made - 1; i >= 0; i--) {
-      dom.stack.appendChild(KB.el("div", "layer", KB.BURGER[order[i]][0]));
+    /* newest on top, so the pile grows upwards as she builds */
+    for (let i = stack.length - 1; i >= 0; i--) {
+      dom.stack.appendChild(KB.el("div", "layer", KB.BURGER[stack[i]][0]));
     }
+    dom.count.textContent = stack.length
+      ? "🍔 " + stack.length + (stack.length === 1 ? " thing" : " things")
+      : "";
   }
 
-  function orderDone() {
-    lock = true;
-    if (wrongs === 0) clean++;
+  function add(k) {
+    if (stack.length >= MAX_LAYERS) {
+      dom.note.textContent = "That is a tall one! Press Enter to serve it.";
+      KB.speak("That is a very tall burger! Press enter to serve it.");
+      return;
+    }
+    stack.push(k);
+    const [pic, name] = KB.BURGER[k];
+    renderStack();
+    dom.note.textContent = pic + "  " + k + " for " + name;
+    KB.sfx.pop();
+    KB.speak(k + " for " + name + "!");
+  }
+
+  function takeOff() {
+    if (!stack.length) return;
+    stack.pop();
+    renderStack();
+    dom.note.textContent = "";
+    KB.sfx.tick();
+  }
+
+  function serve() {
+    if (!stack.length) {
+      dom.note.textContent = "Put something in it first!";
+      KB.speak("Put something in your burger first!");
+      return;
+    }
+    busy = true;
+    const n = stack.length;
+    dom.who.textContent = KB.pick(EATERS);
+    dom.who.classList.add("eating");
     KB.sfx.great();
     KB.cheer(true);
-    dom.who.textContent = "😋";
-    dom.note.textContent = "Yum! " + KB.pick(KB.PRAISE);
-    KB.speak("Yum! Thank you!");
-    oi++;
-    setTimeout(() => {
-      if (!orders) return;
-      if (oi >= orders.length) finish();
-      else showOrder(true);
-    }, 1900);
-  }
+    dom.note.textContent = "Yum! A " + n + "-thing burger!";
+    KB.speak("Yum! A " + KB.NUMBER_WORDS[Math.min(n, 9)] + " thing burger! Thank you!");
 
-  function finish() {
-    const stage = document.getElementById("stage");
-    KB.state.burger = KB.state.burger || {};
-    KB.state.burger[level.id] = Math.min((KB.state.burger[level.id] || 0) + 1, 3);
+    KB.state.burger = { served: served() + 1 };
     KB.save();
 
-    KB.sfx.great();
-    KB.cheer(true);
-    dom.who.textContent = "🏅";
-    dom.want.innerHTML = "";
-    dom.stack.innerHTML = "";
-    dom.note.textContent = clean + " of " + orders.length + " with no mistakes!";
-    dom.dots.textContent = "";
-    KB.speak("All the burgers are done!");
-    orders = null;
-    setTimeout(() => { if (KB.ui.currentId() === "burger") showMenu(stage); }, 2800);
+    setTimeout(() => {
+      if (KB.ui.currentId() !== "burger") return;
+      stack = [];
+      busy = false;
+      dom.who.textContent = "";
+      dom.who.classList.remove("eating");
+      renderStack();
+      dom.note.textContent = "Make another one!";
+      dom.tally.textContent = tally();
+    }, 2600);
   }
 
   KB.ui.register({
@@ -165,40 +93,52 @@
     label: "Burger",
     color: "#f77f00",
 
-    start(stage) { showMenu(stage); },
-    stop() { orders = null; level = null; },
+    start(stage) {
+      stack = [];
+      busy = false;
+      KB.ui.hideHands();
+      KB.ui.backButton(null);
+      stage.innerHTML = "";
+
+      dom = {
+        who:   KB.el("div", "burger-who"),
+        stack: KB.el("div", "burger-stack"),
+        count: KB.el("div", "dots"),
+        note:  KB.el("div", "note"),
+        tally: KB.el("div", "write-found"),
+        keys:  KB.el("div", "cmd-help")
+      };
+
+      let html = "";
+      Object.keys(KB.BURGER).forEach(k => {
+        html += '<span class="cmd"><b>' + k + "</b> " + KB.BURGER[k][0] + "</span>";
+      });
+      html += '<span class="cmd"><b>⌫</b> take off</span>' +
+              '<span class="cmd go"><b>Enter</b> serve it!</span>';
+      dom.keys.innerHTML = html;
+
+      dom.tally.textContent = tally();
+      stage.append(dom.who, dom.stack, dom.count, dom.note, dom.tally, dom.keys);
+      renderStack();
+      dom.note.textContent = "Press a letter to put something in!";
+      KB.speak("Make your own burger! Press B for bun, C for cheese. " +
+               "Then press enter and somebody will eat it.");
+    },
+
+    stop() { stack = []; busy = false; },
 
     onKey(k) {
-      if (!orders || lock) return;
-      if (!/^[A-Z]$/.test(k)) return;
-
-      const want = order[made];
-      if (k === want) {
-        made++;
-        KB.sfx.pop();
-        renderOrder();
-        renderStack();
-        dom.note.textContent = "";
-        KB.ui.hideHands();
-        if (made >= order.length) orderDone();
-        return;
+      if (busy) return;
+      if (k === "ENTER") { serve(); return; }
+      if (k === "BACK")  { takeOff(); return; }
+      if (KB.BURGER[k])  { add(k); return; }
+      if (/^[A-Z]$/.test(k)) {
+        dom.note.textContent = "Nothing on " + k + " — try another letter!";
+        KB.sfx.tick();
       }
+    },
 
-      wrongs++;
-      KB.sfx.nope();
-      dom.stack.classList.remove("shake");
-      void dom.stack.offsetWidth;
-      dom.stack.classList.add("shake");
-      const [pic, name] = KB.BURGER[want];
-      if (wrongs >= 2) {
-        dom.note.textContent = pic + " " + name + " — press " + want + ".";
-        KB.ui.showHands(want);
-        KB.speak(name + " starts with " + want + ". " + KB.fingerHint(want));
-      } else {
-        dom.note.textContent = "Not that one! " + pic + " " + name + " next.";
-        KB.speak(name + " next!");
-      }
-    }
+    onRepeat(k) { if (k === "BACK" && !busy) takeOff(); }
   });
 
 })(window.KB);
